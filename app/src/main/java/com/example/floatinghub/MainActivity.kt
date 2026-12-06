@@ -18,6 +18,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val OVERLAY_REQ_CODE = 1234
+        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +37,6 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(container, ViewGroup.LayoutParams(MATCH, WRAP))
 
-        // Judul Aplikasi
         container.addView(TextView(this).apply {
             text = "⚡ NIL Hub"
             textSize = 24f
@@ -46,7 +47,6 @@ class MainActivity : AppCompatActivity() {
 
         container.addView(space(8))
 
-        // Deskripsi
         container.addView(TextView(this).apply {
             text = "Panel melayang minimalis untuk WhatsApp, ChatGPT, Claude, dan lainnya di atas aplikasi lain."
             textSize = 14f
@@ -57,7 +57,6 @@ class MainActivity : AppCompatActivity() {
 
         container.addView(space(32))
 
-        // Tombol 1: Izin Overlay
         val btnPermission = Button(this).apply {
             text = "1. Izinkan Tampil di Atas Aplikasi Lain"
             isAllCaps = false
@@ -77,7 +76,6 @@ class MainActivity : AppCompatActivity() {
         }
         container.addView(btnPermission, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(12) })
 
-        // Tombol 2: Mulai Floating Service
         val btnStart = Button(this).apply {
             text = "2. Mulai Jendela Mengambang"
             isAllCaps = false
@@ -105,7 +103,6 @@ class MainActivity : AppCompatActivity() {
         }
         container.addView(btnStart, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(12) })
 
-        // Tombol 3: Hentikan Service
         val btnStop = Button(this).apply {
             text = "Hentikan Layanan"
             isAllCaps = false
@@ -125,10 +122,5 @@ class MainActivity : AppCompatActivity() {
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
     private fun space(h: Int) = android.widget.Space(this).apply {
         layoutParams = ViewGroup.LayoutParams(MATCH, dp(h))
-    }
-
-    companion object {
-        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
-        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }
 }
