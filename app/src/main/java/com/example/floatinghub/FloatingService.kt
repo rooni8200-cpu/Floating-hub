@@ -522,4 +522,8 @@ class FloatingService : Service() {
         if (v.startsWith("http://") || v.startsWith("https://")) {
             wv.loadUrl(v)
         } else if (v.contains(".") && !v.contains(" ")) {
-      
+          wv.loadUrl("https://www.google.com/search?q=" + Uri.encode(v))
+        }
+        hideKeyboard()
+    }
+}
