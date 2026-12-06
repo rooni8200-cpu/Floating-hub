@@ -7,7 +7,7 @@ android {
     namespace = "com.example.floatinghub"
     compileSdk = 34
 
-                    defaultConfig {
+                            defaultConfig {
             applicationId = "com.example.floatinghub"
             minSdk = 24
             targetSdk = 34
