@@ -7,13 +7,14 @@ android {
     namespace = "com.example.floatinghub"
     compileSdk = 34
 
-    defaultConfig {
-        applicationId = "com.example.floatinghub"
-        minSdk = 24
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
-    }
+            defaultConfig {
+            applicationId = "com.example.floatinghub"
+            minSdk = 24
+            targetSdk = 34
+            versionCode = 4       // Naikkan kodenya dari 3 ke 4
+            versionName = "1.5"   // Ubah versinya jadi "1.5"
+        }
+
 
     buildTypes {
         release {
