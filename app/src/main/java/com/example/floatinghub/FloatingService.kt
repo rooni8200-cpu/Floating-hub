@@ -548,3 +548,4 @@ class FloatingService : Service() {
             wv.loadUrl("https://www.google.com/search?q=" + Uri.encode(v))
         }
         hideKeyboard()
+    }
