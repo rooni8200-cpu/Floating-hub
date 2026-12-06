@@ -205,7 +205,6 @@ class FloatingService : Service() {
         val col = LinearLayout(ui).apply { orientation = LinearLayout.VERTICAL }
         p.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        // Title bar dengan label NIL
         val titleBar = LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -222,7 +221,6 @@ class FloatingService : Service() {
         titleBar.addView(btn("✕") { stopSelf() }, LinearLayout.LayoutParams(WRAP, MATCH))
         col.addView(titleBar, LinearLayout.LayoutParams(MATCH, dp(42)))
 
-        // Tab Row Modern
         val tabScroll = HorizontalScrollView(ui).apply {
             isHorizontalScrollBarEnabled = false
             setBackgroundColor(Color.parseColor("#13161D"))
@@ -234,7 +232,6 @@ class FloatingService : Service() {
         tabScroll.addView(tabRow)
         col.addView(tabScroll, LinearLayout.LayoutParams(MATCH, dp(46)))
 
-        // URL / Navigation bar
         val nav = LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -267,11 +264,9 @@ class FloatingService : Service() {
         nav.addView(urlBar, LinearLayout.LayoutParams(0, dp(36), 1f))
         col.addView(nav, LinearLayout.LayoutParams(MATCH, dp(44)))
 
-        // Area web fleksibel
         webHolder = FrameLayout(ui)
         col.addView(webHolder, LinearLayout.LayoutParams(MATCH, 0, 1f))
 
-        // Handle resize
         val handle = TextView(ui).apply {
             text = "◢"
             textSize = 14f
@@ -294,7 +289,6 @@ class FloatingService : Service() {
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
 
-        // Floating Bubble dengan teks "NIL"
         val b = TextView(ui).apply {
             text = "NIL"
             textSize = 12f
@@ -524,4 +518,8 @@ class FloatingService : Service() {
     private fun go(text: String) {
         val v = text.trim()
         if (v.isEmpty()) return
- 
+        val wv = activeView() ?: return
+        if (v.startsWith("http://") || v.startsWith("https://")) {
+            wv.loadUrl(v)
+        } else if (v.contains(".") && !v.contains(" ")) {
+      
