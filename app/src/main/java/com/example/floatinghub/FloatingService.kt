@@ -523,4 +523,55 @@ class FloatingService : Service() {
 
     private fun go(text: String) {
         val v = text.trim()
-        if (v.isEmpty()) ret
+        if (v.isEmpty()) return
+        val url = when {
+            v.startsWith("http://") || v.startsWith("https://") -> v
+            v.contains('.') && !v.contains(' ') -> "https://$v"
+            else -> "https://www.google.com/search?q=" + Uri.encode(v)
+        }
+        activeView()?.loadUrl(url)
+        hideKeyboard()
+    }
+
+    // ---------- Tab kustom ----------
+
+    private fun addCurrentAsTab() {
+        val url = activeView()?.url ?: return
+        val host = Uri.parse(url).host?.removePrefix("www.") ?: "Situs"
+        custom.add(AppItem("c${System.currentTimeMillis()}", host, "🌐", url, custom = true))
+        saveCustom()
+        renderTabs()
+        Toast.makeText(this, "Ditambahkan: $host", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun removeCustom(a: AppItem) {
+        custom.removeAll { it.id == a.id }
+        saveCustom()
+        views.remove(a.id)?.let {
+            webHolder.removeView(it)
+            it.destroy()
+        }
+        if (activeId == a.id) openApp("wa") else renderTabs()
+        Toast.makeText(this, "Dihapus: ${a.name}", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun saveCustom() {
+        val arr = JSONArray()
+        custom.forEach {
+            arr.put(JSONObject().put("id", it.id).put("name", it.name).put("url", it.url))
+        }
+        prefs.edit().putString("custom", arr.toString()).apply()
+    }
+
+    private fun loadCustom() {
+        custom = mutableListOf()
+        try {
+            val arr = JSONArray(prefs.getString("custom", "[]"))
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                custom.add(AppItem(o.getString("id"), o.getString("name"), "🌐", o.getString("url"), custom = true))
+            }
+        } catch (_: Exception) {
+        }
+    }
+}
