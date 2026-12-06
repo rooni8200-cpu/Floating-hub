@@ -1,4 +1,4 @@
-java/com/example/floatinghub/MainActivity.kt
+package com.example.floatinghub
 
 import android.Manifest
 import android.app.Activity
