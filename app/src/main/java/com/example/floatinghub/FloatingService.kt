@@ -205,7 +205,7 @@ class FloatingService : Service() {
         val col = LinearLayout(ui).apply { orientation = LinearLayout.VERTICAL }
         p.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        // Title bar dengan Inisial Panel "NIL"
+        // Title bar dengan label NIL
         val titleBar = LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -297,7 +297,7 @@ class FloatingService : Service() {
         // Floating Bubble dengan teks "NIL"
         val b = TextView(ui).apply {
             text = "NIL"
-            textSize = 14f
+            textSize = 12f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             background = GradientDrawable().apply {
@@ -523,4 +523,5 @@ class FloatingService : Service() {
 
     private fun go(text: String) {
         val v = text.trim()
-        if (v.isEmpty()
+        if (v.isEmpty()) return
+ 
