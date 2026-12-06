@@ -89,6 +89,12 @@ class FloatingService : Service() {
     private var activeId: String? = null
     private val opacities = floatArrayOf(1f, 0.85f, 0.7f)
     private var opacityIdx = 0
+    private var isMaximized = false
+    private var savedWidth = 0
+    private var savedHeight = 0
+    private var savedX = 0
+    private var savedY = 0
+
     private val prefs by lazy { getSharedPreferences("hub", MODE_PRIVATE) }
 
     private inner class PanelLayout(ctx: Context) : FrameLayout(ctx) {
@@ -172,7 +178,7 @@ class FloatingService : Service() {
 
     private fun btn(text: String, onClick: () -> Unit) = TextView(ui).apply {
         this.text = text
-        textSize = 15f
+        textSize = 14f
         setTextColor(Color.parseColor("#CED4DA"))
         gravity = Gravity.CENTER
         setPadding(dp(10), 0, dp(10), 0)
@@ -192,23 +198,26 @@ class FloatingService : Service() {
         val p = PanelLayout(ui)
         p.background = GradientDrawable().apply {
             setColor(Color.parseColor("#0F1115"))
-            cornerRadius = dp(20).toFloat()
+            cornerRadius = dp(22).toFloat()
         }
         p.clipToOutline = true
 
         val col = LinearLayout(ui).apply { orientation = LinearLayout.VERTICAL }
         p.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        // Title bar minimalis
+        // Title bar dengan Inisial Panel "NIL"
         val titleBar = LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(Color.parseColor("#171A21"))
-            setPadding(dp(14), 0, dp(8), 0)
+            setPadding(dp(14), 0, dp(6), 0)
         }
-        val title = label("✨ Floating Hub", 13f).apply { alpha = 0.9f }
+        val title = label("⚡ NIL Hub", 13f).apply { alpha = 0.95f }
         titleBar.addView(title, LinearLayout.LayoutParams(0, MATCH, 1f))
+        
         titleBar.addView(btn("◐") { cycleOpacity() }, LinearLayout.LayoutParams(WRAP, MATCH))
+        val btnMax = btn("🗖") { toggleMaximize() }
+        titleBar.addView(btnMax, LinearLayout.LayoutParams(WRAP, MATCH))
         titleBar.addView(btn("—") { minimize() }, LinearLayout.LayoutParams(WRAP, MATCH))
         titleBar.addView(btn("✕") { stopSelf() }, LinearLayout.LayoutParams(WRAP, MATCH))
         col.addView(titleBar, LinearLayout.LayoutParams(MATCH, dp(42)))
@@ -285,10 +294,11 @@ class FloatingService : Service() {
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
 
-        // Floating Bubble
+        // Floating Bubble dengan teks "NIL"
         val b = TextView(ui).apply {
-            text = "✨"
-            textSize = 20f
+            text = "NIL"
+            textSize = 14f
+            setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -322,6 +332,7 @@ class FloatingService : Service() {
             var tx = 0f
             var ty = 0f
             override fun onTouch(v: View, e: MotionEvent): Boolean {
+                if (isMaximized) return false
                 when (e.action) {
                     MotionEvent.ACTION_DOWN -> {
                         w0 = panelLp.width; h0 = panelLp.height
@@ -345,6 +356,29 @@ class FloatingService : Service() {
         openApp(if (DEFAULTS.any { it.id == last }) last else "wa")
     }
 
+    private fun toggleMaximize() {
+        val dm = resources.displayMetrics
+        if (!isMaximized) {
+            savedWidth = panelLp.width
+            savedHeight = panelLp.height
+            savedX = panelLp.x
+            savedY = panelLp.y
+
+            panelLp.x = 0
+            panelLp.y = 0
+            panelLp.width = dm.widthPixels
+            panelLp.height = dm.heightPixels - dp(40)
+            isMaximized = true
+        } else {
+            panelLp.width = savedWidth
+            panelLp.height = savedHeight
+            panelLp.x = savedX
+            panelLp.y = savedY
+            isMaximized = false
+        }
+        panel?.let { wm.updateViewLayout(it, panelLp) }
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     private fun makeDraggable(handle: View, lp: WindowManager.LayoutParams, target: () -> View?, onClick: (() -> Unit)?) {
         handle.setOnTouchListener(object : View.OnTouchListener {
@@ -354,6 +388,7 @@ class FloatingService : Service() {
             var ty = 0f
             var moved = false
             override fun onTouch(v: View, e: MotionEvent): Boolean {
+                if (isMaximized && handle !== bubble) return false
                 when (e.action) {
                     MotionEvent.ACTION_DOWN -> {
                         sx = lp.x; sy = lp.y
@@ -465,7 +500,6 @@ class FloatingService : Service() {
         s.displayZoomControls = false
         s.userAgentString = if (app.desktop) DESKTOP_UA else s.userAgentString.replace("; wv", "")
 
-        // Memastikan Cookie dan penyimpanan sesi persisten dan tidak mudah hilang
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
         cookieManager.setAcceptThirdPartyCookies(wv, true)
@@ -489,15 +523,4 @@ class FloatingService : Service() {
 
     private fun go(text: String) {
         val v = text.trim()
-        if (v.isEmpty()) return
-        val wv = activeView() ?: return
-        if (v.startsWith("http://") || v.startsWith("https://")) {
-            wv.loadUrl(v)
-        } else if (v.contains(".") && !v.contains(" ")) {
-            wv.loadUrl("https://$v")
-        } else {
-            wv.loadUrl("https://www.google.com/search?q=" + Uri.encode(v))
-        }
-        hideKeyboard()
-    }
-}
+        if (v.isEmpty()
