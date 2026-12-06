@@ -205,7 +205,6 @@ class FloatingService : Service() {
         val col = LinearLayout(ui).apply { orientation = LinearLayout.VERTICAL }
         p.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
 
-        // Title bar dengan label NIL
         val titleBar = LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -222,7 +221,6 @@ class FloatingService : Service() {
         titleBar.addView(btn("✕") { stopSelf() }, LinearLayout.LayoutParams(WRAP, MATCH))
         col.addView(titleBar, LinearLayout.LayoutParams(MATCH, dp(42)))
 
-        // Tab Row Modern
         val tabScroll = HorizontalScrollView(ui).apply {
             isHorizontalScrollBarEnabled = false
             setBackgroundColor(Color.parseColor("#13161D"))
@@ -234,7 +232,6 @@ class FloatingService : Service() {
         tabScroll.addView(tabRow)
         col.addView(tabScroll, LinearLayout.LayoutParams(MATCH, dp(46)))
 
-        // URL / Navigation bar
         val nav = LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -267,11 +264,9 @@ class FloatingService : Service() {
         nav.addView(urlBar, LinearLayout.LayoutParams(0, dp(36), 1f))
         col.addView(nav, LinearLayout.LayoutParams(MATCH, dp(44)))
 
-        // Area web fleksibel
         webHolder = FrameLayout(ui)
         col.addView(webHolder, LinearLayout.LayoutParams(MATCH, 0, 1f))
 
-        // Handle resize
         val handle = TextView(ui).apply {
             text = "◢"
             textSize = 14f
@@ -294,7 +289,6 @@ class FloatingService : Service() {
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
 
-        // Floating Bubble dengan teks "NIL"
         val b = TextView(ui).apply {
             text = "NIL"
             textSize = 12f
@@ -305,7 +299,6 @@ class FloatingService : Service() {
                 setColor(Color.parseColor("#228BE6"))
             }
             elevation = dp(8).toFloat()
-            // Mulai dalam keadaan tersembunyi untuk animasi smooth
             alpha = 0f
             scaleX = 0.5f
             scaleY = 0.5f
@@ -322,7 +315,6 @@ class FloatingService : Service() {
             y = sh / 3
         }
 
-        // Panel awal transparan untuk animasi masuk
         p.alpha = 0f
         p.scaleX = 0.9f
         p.scaleY = 0.9f
@@ -432,7 +424,6 @@ class FloatingService : Service() {
         lp.y = lp.y.coerceIn(0, m.heightPixels - keep)
     }
 
-    // Animasi Smooth Buka Panel
     private fun showPanel() {
         val p = panel ?: return
         val b = bubble ?: return
@@ -445,7 +436,6 @@ class FloatingService : Service() {
         }.start()
     }
 
-    // Animasi Smooth Minimize Panel ke Bubble
     private fun minimize() {
         hideKeyboard()
         val p = panel ?: return
@@ -526,8 +516,10 @@ class FloatingService : Service() {
         s.userAgentString = if (app.desktop) DESKTOP_UA else s.userAgentString.replace("; wv", "")
 
         val cookieManager = CookieManager.getInstance()
-        cookieManager.setAcceptCookies(wv, true)
-wv.setBackgroundColor(Color.parseColor("#0F1115"))
+        cookieManager.setAcceptCookie(true)
+        cookieManager.setAcceptThirdPartyCookies(wv, true)
+
+        wv.setBackgroundColor(Color.parseColor("#0F1115"))
         wv.webChromeClient = WebChromeClient()
         wv.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -556,5 +548,3 @@ wv.setBackgroundColor(Color.parseColor("#0F1115"))
             wv.loadUrl("https://www.google.com/search?q=" + Uri.encode(v))
         }
         hideKeyboard()
-    }
-}
