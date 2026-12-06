@@ -1,4 +1,4 @@
-app/src/main/java/com/example/floatinghub/FloatingService.kt
+package com.example.floatinghub
 
 import android.annotation.SuppressLint
 import android.app.Notification
