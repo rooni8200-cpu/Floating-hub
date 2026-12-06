@@ -1,103 +1,134 @@
 package com.example.floatinghub
 
-import android.Manifest
-import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
-    private lateinit var status: TextView
+    companion object {
+        private const val OVERLAY_REQ_CODE = 1234
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        val root = LinearLayout(this).apply {
+        val root = ScrollView(this).apply {
+            setBackgroundColor(Color.parseColor("#0F1115"))
+            isFillViewport = true
+        }
+
+        val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(pad, pad, pad, pad)
+            setPadding(dp(24), dp(36), dp(24), dp(24))
+            gravity = Gravity.CENTER_HORIZONTAL
         }
+        root.addView(container, ViewGroup.LayoutParams(MATCH, WRAP))
 
-        val title = TextView(this).apply {
-            text = "🪟 Floating Hub"
+        // Judul Aplikasi
+        container.addView(TextView(this).apply {
+            text = "⚡ NIL Hub"
             textSize = 24f
-        }
-        val desc = TextView(this).apply {
-            text = "Jendela mengambang berisi WhatsApp, ChatGPT, Claude, YouTube, Google, dan lainnya " +
-                "yang tampil di atas aplikasi lain.\n\n" +
-                "1. Izinkan \"Tampil di atas aplikasi lain\"\n" +
-                "2. Tekan Mulai"
-            textSize = 15f
-            setPadding(0, pad / 2, 0, pad / 2)
-        }
-        status = TextView(this).apply {
-            textSize = 14f
-            setPadding(0, 0, 0, pad / 2)
-        }
+            setTextColor(Color.parseColor("#F1F3F5"))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER
+        })
 
-        val btnPerm = Button(this).apply {
-            text = "1. Izinkan tampil di atas aplikasi lain"
+        container.addView(space(8))
+
+        // Deskripsi
+        container.addView(TextView(this).apply {
+            text = "Panel melayang minimalis untuk WhatsApp, ChatGPT, Claude, dan lainnya di atas aplikasi lain."
+            textSize = 14f
+            setTextColor(Color.parseColor("#868E96"))
+            gravity = Gravity.CENTER
+            setLineSpacing(4f, 1.1f)
+        })
+
+        container.addView(space(32))
+
+        // Tombol 1: Izin Overlay
+        val btnPermission = Button(this).apply {
+            text = "1. Izinkan Tampil di Atas Aplikasi Lain"
+            isAllCaps = false
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.parseColor("#21252B"))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
             setOnClickListener {
-                startActivity(
-                    Intent(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
+                    val intent = Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:$packageName")
                     )
-                )
+                    startActivityForResult(intent, OVERLAY_REQ_CODE)
+                }
             }
         }
+        container.addView(btnPermission, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(12) })
+
+        // Tombol 2: Mulai Floating Service
         val btnStart = Button(this).apply {
-            text = "2. Mulai jendela mengambang"
-            setOnClickListener { startHub() }
+            text = "2. Mulai Jendela Mengambang"
+            isAllCaps = false
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.parseColor("#228BE6"))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setOnClickListener {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivityForResult(intent, OVERLAY_REQ_CODE)
+                } else {
+                    val serviceIntent = Intent(this@MainActivity, FloatingService::class.java).setAction(FloatingService.ACTION_SHOW)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        startForegroundService(serviceIntent)
+                    } else {
+                        startService(serviceIntent)
+                    }
+                    finish()
+                }
+            }
         }
+        container.addView(btnStart, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(12) })
+
+        // Tombol 3: Hentikan Service
         val btnStop = Button(this).apply {
-            text = "Hentikan"
+            text = "Hentikan Layanan"
+            isAllCaps = false
+            textSize = 14f
+            setTextColor(Color.parseColor("#FF6B6B"))
+            setBackgroundColor(Color.parseColor("#1A1D24"))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
             setOnClickListener {
                 stopService(Intent(this@MainActivity, FloatingService::class.java))
-                Toast.makeText(this@MainActivity, "Dihentikan", Toast.LENGTH_SHORT).show()
             }
         }
+        container.addView(btnStop, LinearLayout.LayoutParams(MATCH, WRAP))
 
-        root.addView(title)
-        root.addView(desc)
-        root.addView(status)
-        root.addView(btnPerm)
-        root.addView(btnStart)
-        root.addView(btnStop)
         setContentView(root)
     }
 
-    override fun onResume() {
-        super.onResume()
-        status.text = if (Settings.canDrawOverlays(this)) {
-            "✅ Izin tampil di atas aplikasi lain: aktif"
-        } else {
-            "⚠️ Izin tampil di atas aplikasi lain: belum aktif"
-        }
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+    private fun space(h: Int) = android.widget.Space(this).apply {
+        layoutParams = ViewGroup.LayoutParams(MATCH, dp(h))
     }
 
-    private fun startHub() {
-        if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "Berikan izin dulu (langkah 1)", Toast.LENGTH_LONG).show()
-            return
-        }
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
-        val intent = Intent(this, FloatingService::class.java)
-        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
-        finish()
+    companion object {
+        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }
 }
