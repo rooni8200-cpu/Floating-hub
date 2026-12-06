@@ -153,7 +153,7 @@ class FloatingService : Service() {
         val stop = PendingIntent.getService(this, 2, Intent(this, FloatingService::class.java).setAction(ACTION_STOP), flags)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Floating Hub aktif")
+            .setContentTitle("NIL Hub aktif")
             .setContentText("Ketuk untuk membuka jendela")
             .setContentIntent(show)
             .addAction(0, "Buka", show)
@@ -205,6 +205,7 @@ class FloatingService : Service() {
         val col = LinearLayout(ui).apply { orientation = LinearLayout.VERTICAL }
         p.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
 
+        // Title bar dengan label NIL
         val titleBar = LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -221,6 +222,7 @@ class FloatingService : Service() {
         titleBar.addView(btn("✕") { stopSelf() }, LinearLayout.LayoutParams(WRAP, MATCH))
         col.addView(titleBar, LinearLayout.LayoutParams(MATCH, dp(42)))
 
+        // Tab Row Modern
         val tabScroll = HorizontalScrollView(ui).apply {
             isHorizontalScrollBarEnabled = false
             setBackgroundColor(Color.parseColor("#13161D"))
@@ -232,6 +234,7 @@ class FloatingService : Service() {
         tabScroll.addView(tabRow)
         col.addView(tabScroll, LinearLayout.LayoutParams(MATCH, dp(46)))
 
+        // URL / Navigation bar
         val nav = LinearLayout(ui).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -264,9 +267,11 @@ class FloatingService : Service() {
         nav.addView(urlBar, LinearLayout.LayoutParams(0, dp(36), 1f))
         col.addView(nav, LinearLayout.LayoutParams(MATCH, dp(44)))
 
+        // Area web fleksibel
         webHolder = FrameLayout(ui)
         col.addView(webHolder, LinearLayout.LayoutParams(MATCH, 0, 1f))
 
+        // Handle resize
         val handle = TextView(ui).apply {
             text = "◢"
             textSize = 14f
@@ -289,6 +294,7 @@ class FloatingService : Service() {
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
 
+        // Floating Bubble dengan teks "NIL"
         val b = TextView(ui).apply {
             text = "NIL"
             textSize = 12f
@@ -299,6 +305,10 @@ class FloatingService : Service() {
                 setColor(Color.parseColor("#228BE6"))
             }
             elevation = dp(8).toFloat()
+            // Mulai dalam keadaan tersembunyi untuk animasi smooth
+            alpha = 0f
+            scaleX = 0.5f
+            scaleY = 0.5f
             visibility = View.GONE
         }
         bubbleLp = WindowManager.LayoutParams(
@@ -311,6 +321,11 @@ class FloatingService : Service() {
             x = sw - dp(64)
             y = sh / 3
         }
+
+        // Panel awal transparan untuk animasi masuk
+        p.alpha = 0f
+        p.scaleX = 0.9f
+        p.scaleY = 0.9f
 
         wm.addView(p, panelLp)
         wm.addView(b, bubbleLp)
@@ -417,15 +432,31 @@ class FloatingService : Service() {
         lp.y = lp.y.coerceIn(0, m.heightPixels - keep)
     }
 
+    // Animasi Smooth Buka Panel
     private fun showPanel() {
-        panel?.visibility = View.VISIBLE
-        bubble?.visibility = View.GONE
+        val p = panel ?: return
+        val b = bubble ?: return
+
+        p.visibility = View.VISIBLE
+        p.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).withEndAction(null).start()
+
+        b.animate().alpha(0f).scaleX(0.5f).scaleY(0.5f).setDuration(180).withEndAction {
+            b.visibility = View.GONE
+        }.start()
     }
 
+    // Animasi Smooth Minimize Panel ke Bubble
     private fun minimize() {
         hideKeyboard()
-        panel?.visibility = View.GONE
-        bubble?.visibility = View.VISIBLE
+        val p = panel ?: return
+        val b = bubble ?: return
+
+        b.visibility = View.VISIBLE
+        b.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).start()
+
+        p.animate().alpha(0f).scaleX(0.9f).scaleY(0.9f).setDuration(180).withEndAction {
+            p.visibility = View.GONE
+        }.start()
     }
 
     private fun hideKeyboard() {
@@ -495,10 +526,8 @@ class FloatingService : Service() {
         s.userAgentString = if (app.desktop) DESKTOP_UA else s.userAgentString.replace("; wv", "")
 
         val cookieManager = CookieManager.getInstance()
-        cookieManager.setAcceptCookie(true)
-        cookieManager.setAcceptThirdPartyCookies(wv, true)
-
-        wv.setBackgroundColor(Color.parseColor("#0F1115"))
+        cookieManager.setAcceptCookies(wv, true)
+wv.setBackgroundColor(Color.parseColor("#0F1115"))
         wv.webChromeClient = WebChromeClient()
         wv.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -522,7 +551,9 @@ class FloatingService : Service() {
         if (v.startsWith("http://") || v.startsWith("https://")) {
             wv.loadUrl(v)
         } else if (v.contains(".") && !v.contains(" ")) {
-          wv.loadUrl("https://www.google.com/search?q=" + Uri.encode(v))
+            wv.loadUrl("https://$v")
+        } else {
+            wv.loadUrl("https://www.google.com/search?q=" + Uri.encode(v))
         }
         hideKeyboard()
     }
