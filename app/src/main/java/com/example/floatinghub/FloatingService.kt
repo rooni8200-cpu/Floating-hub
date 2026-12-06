@@ -549,3 +549,4 @@ class FloatingService : Service() {
         }
         hideKeyboard()
     }
+}
